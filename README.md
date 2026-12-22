@@ -1,5 +1,7 @@
 # Anderson Barber: agendamento em barbearias
 
+**Ver no ar:** https://anderson-barber-one.vercel.app (abre no celular e pode ser instalado como app)
+
 App de agendamento para barbearias, feito para o celular. O cliente encontra a barbearia, escolhe o serviço, o dia e o horário livre, e acompanha tudo em "Agendamentos", com opção de cancelar. Também tem um assistente com IA que agenda por conversa e modo escuro.
 
 Construí o projeto na **Full Stack Weekend** do Full Stack Club (projeto "Aparatus") e depois revisei o código com foco em segurança e regras de negócio. Encontrei **8 problemas** no código do curso, corrigi todos e escrevi um teste de ataque para cada um, que prova o antes e o depois.
