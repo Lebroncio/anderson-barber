@@ -26,7 +26,7 @@ const INITIAL_MESSAGES = [
     parts: [
       {
         type: "text" as const,
-        text: "Olá! Sou o Aparatus, seu assistente pessoal.\n\nEstou aqui para te auxiliar a agendar seu corte ou barba, encontrar as barbearias disponíveis perto de você e responder às suas dúvidas.",
+        text: "Olá! Sou o assistente do Anderson Barber.\n\nEstou aqui para te auxiliar a agendar seu corte ou barba, encontrar as barbearias disponíveis perto de você e responder às suas dúvidas.",
       },
     ],
   },
@@ -69,8 +69,8 @@ export default function ChatPage() {
         <Link href="/">
           <ChevronLeft className="size-6 shrink-0" />
         </Link>
-        <p className="font-merriweather text-[20px] leading-[1.4] tracking-[-1px] text-nowrap whitespace-pre text-[var(--foreground)] italic">
-          Aparatus
+        <p className="font-serif text-[20px] leading-[1.4] tracking-[-1px] text-nowrap whitespace-pre text-[var(--foreground)] italic">
+          Anderson Barber
         </p>
         <div className="flex items-center justify-end gap-[15px]" />
       </div>

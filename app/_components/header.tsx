@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { Button } from "./ui/button";
 import { MenuIcon, MessageCircleIcon } from "lucide-react";
 import {
@@ -16,8 +15,13 @@ import { ThemeToggle } from "./theme-toggle";
 
 const Header = () => {
   return (
-    <header className="flex items-center justify-between bg-background px-5 py-6">
-      <Image src="/logo.svg" alt="Aparatus" width={100} height={26.09} />
+    <header className="bg-background flex items-center justify-between px-5 py-6">
+      <Link
+        href="/"
+        className="text-foreground font-serif text-2xl tracking-tight italic"
+      >
+        Anderson Barber
+      </Link>
       <div className="flex items-center gap-2">
         <ThemeToggle />
         <Button variant="outline" size="icon" asChild>

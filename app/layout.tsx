@@ -7,10 +7,14 @@ import QueryProvider from "./_providers/query-provider";
 import { ThemeProvider } from "./_providers/theme-provider";
 
 export const metadata: Metadata = {
-  title: "Aparatus",
+  title: "Anderson Barber",
   description:
     "Agende seu corte, barba e outros serviços nas melhores barbearias.",
-  appleWebApp: { capable: true, title: "Aparatus", statusBarStyle: "default" },
+  appleWebApp: {
+    capable: true,
+    title: "Anderson Barber",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {

@@ -44,7 +44,7 @@ export const POST = async (request: Request) => {
   const result = streamText({
     model: openai("gpt-4o-mini"),
     stopWhen: stepCountIs(10),
-    system: `Você é o Agenda.ai, um assistente virtual de agendamento de barbearias.
+    system: `Você é o assistente do Anderson Barber, um assistente virtual de agendamento de barbearias.
 
     DATA ATUAL: Hoje é ${new Date().toLocaleDateString("pt-BR", {
       weekday: "long",
