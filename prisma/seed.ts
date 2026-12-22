@@ -38,7 +38,7 @@ async function seedDatabase() {
     ];
     // Nomes criativos para as barbearias
     const creativeNames = [
-      "Barbearia Vintage",
+      "Barbearia do Anderson",
       "Corte & Estilo",
       "Barba & Navalha",
       "The Dapper Den",
@@ -109,6 +109,29 @@ async function seedDatabase() {
       },
     ];
 
+    const descriptions: Record<string, string> = {
+      "Barbearia do Anderson":
+        "A casa do Anderson Barber. Corte na tesoura ou na máquina, barba desenhada na navalha com toalha quente e atendimento sem pressa, do jeito que você pedir. Café por conta da casa.",
+      "Corte & Estilo":
+        "Cortes modernos e degradês bem acabados para quem gosta de acompanhar as tendências. Nossa equipe ajuda a escolher o estilo que combina com o seu rosto e a sua rotina.",
+      "Barba & Navalha":
+        "Especialistas em barba: modelagem, alinhamento e acabamento na navalha com toalha quente e produtos que hidratam a pele. Ideal para quem quer a barba sempre no ponto.",
+      "The Dapper Den":
+        "Ambiente clássico e aconchegante, inspirado nas barbearias tradicionais. Cortes alinhados, barba bem cuidada e aquela conversa boa enquanto você relaxa na cadeira.",
+      "Cabelo & Cia.":
+        "Do corte do dia a dia à hidratação e à progressiva, cuidamos do seu cabelo por completo. Atendimento rápido para quem tem a agenda apertada.",
+      "Machado & Tesoura":
+        "Estilo rústico com técnica de primeira. Barbeiros experientes em cortes clássicos, barbas cheias e acabamentos precisos, num espaço pensado para você se sentir em casa.",
+      "Barbearia Elegance":
+        "Atendimento premium para quem não abre mão de detalhe. Corte, barba, sobrancelha e massagem relaxante num só lugar, com hora marcada e sem espera.",
+      "Aparência Impecável":
+        "Visual sempre em dia: cortes precisos, acabamento no pézinho e design de sobrancelha. Saia daqui pronto para o trabalho, para o encontro ou para a festa.",
+      "Estilo Urbano":
+        "Cortes com personalidade, degradês, desenhos e freestyle. Uma barbearia com som alto, clima descontraído e profissionais que entendem de cultura de rua.",
+      "Estilo Clássico":
+        "O bom e velho corte social bem feito, barba aparada na medida e atendimento cordial. Tradição de barbearia de bairro, com o capricho de sempre.",
+    };
+
     // Criar 10 barbearias com nomes e endereços fictícios
     const barbershops = [];
     for (let i = 0; i < 10; i++) {
@@ -122,8 +145,7 @@ async function seedDatabase() {
           address,
           imageUrl: imageUrl,
           phones: ["(11) 99999-9999", "(11) 99999-9999"],
-          description:
-            "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Donec ac augue ullamcorper, pharetra orci mollis, auctor tellus. Phasellus pharetra erat ac libero efficitur tempus. Donec pretium convallis iaculis. Etiam eu felis sollicitudin, cursus mi vitae, iaculis magna. Nam non erat neque. In hac habitasse platea dictumst. Pellentesque molestie accumsan tellus id laoreet.",
+          description: descriptions[name],
         },
       });
 
