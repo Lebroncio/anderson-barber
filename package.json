@@ -1,5 +1,5 @@
 {
-  "name": "fsw-aparatus",
+  "name": "anderson-barber",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "vercel-build": "prisma generate && prisma migrate deploy && prisma db seed && next build"
   },
   "dependencies": {
     "@ai-sdk/google": "2.0.46",
@@ -30,6 +33,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "dotenv": "17.2.3",
+    "geist": "^1.10.0",
     "lucide-react": "^0.561.0",
     "next": "16.0.10",
     "next-safe-action": "8.0.11",

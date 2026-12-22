@@ -17,7 +17,7 @@ const BookingsPage = async () => {
   });
 
   if (!session) {
-    redirect("/");
+    redirect("/login");
   }
 
   const bookings = await prisma.booking.findMany({

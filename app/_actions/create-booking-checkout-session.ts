@@ -40,14 +40,17 @@ export const createBookingCheckoutSession = actionClient
         _errors: ["Service not found"],
       });
     }
+    const appUrl =
+      process.env.NEXT_PUBLIC_APP_URL ??
+      `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
       apiVersion: "2025-07-30.basil",
     });
     const checkoutSession = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       mode: "payment",
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL}/bookings`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}`,
+      success_url: `${appUrl}/bookings`,
+      cancel_url: `${appUrl}`,
       metadata: {
         serviceId: service.id,
         barbershopId: service.barbershopId,

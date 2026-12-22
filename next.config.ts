@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   images: {
     remotePatterns: [
       {
@@ -12,7 +11,8 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["@prisma/client", "prisma"],
   outputFileTracingIncludes: {
-    "/api/**/*": ["./app/generated/prisma/**/*"],
+    "/*": ["./generated/prisma/**/*"],
+    "/**/*": ["./generated/prisma/**/*"],
   },
 };
 

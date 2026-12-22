@@ -69,19 +69,46 @@ export function ServiceItem({ service }: ServiceItemProps) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const handleConfirm = async () => {
-    if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
-      toast.error("Erro ao criar checkout session");
-      return;
-    }
+  const buildSelectedDateTime = () => {
     if (!selectedTime || !selectedDate) {
+      return undefined;
+    }
+    const [hours, minutes] = selectedTime.split(":");
+    const date = new Date(selectedDate);
+    date.setHours(Number(hours), Number(minutes), 0, 0);
+    return date;
+  };
+
+  const resetSelection = () => {
+    setSelectedDate(undefined);
+    setSelectedTime(undefined);
+    setSheetIsOpen(false);
+  };
+
+  const handleConfirmWithoutPayment = async (date: Date) => {
+    const result = await executeAsync({
+      serviceId: service.id,
+      date,
+    });
+    if (result.serverError || result.validationErrors) {
+      toast.error(
+        result.validationErrors?._errors?.[0] ?? "Erro ao criar agendamento",
+      );
       return;
     }
-    const timeSplitted = selectedTime.split(":"); // [10, 00]
-    const hours = timeSplitted[0];
-    const minutes = timeSplitted[1];
-    const date = new Date(selectedDate);
-    date.setHours(Number(hours), Number(minutes));
+    toast.success("Agendamento criado! O pagamento é feito na barbearia.");
+    resetSelection();
+  };
+
+  const handleConfirm = async () => {
+    const date = buildSelectedDateTime();
+    if (!date) {
+      return;
+    }
+    if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
+      await handleConfirmWithoutPayment(date);
+      return;
+    }
     const checkoutSessionResult = await executeCreateBookingCheckoutSession({
       serviceId: service.id,
       date,
@@ -90,11 +117,14 @@ export function ServiceItem({ service }: ServiceItemProps) {
       checkoutSessionResult.serverError ||
       checkoutSessionResult.validationErrors
     ) {
-      toast.error(checkoutSessionResult.validationErrors?._errors?.[0]);
+      toast.error(
+        checkoutSessionResult.validationErrors?._errors?.[0] ??
+          "Erro ao iniciar o pagamento",
+      );
       return;
     }
     const stripe = await loadStripe(
-      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
+      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
     );
     if (!stripe || !checkoutSessionResult.data?.id) {
       toast.error("Erro ao carregar Stripe");
@@ -103,23 +133,6 @@ export function ServiceItem({ service }: ServiceItemProps) {
     await stripe.redirectToCheckout({
       sessionId: checkoutSessionResult.data.id,
     });
-    // // 10:00
-    // if (!selectedTime || !selectedDate) {
-    //   return;
-    // }
-
-    // const result = await executeAsync({
-    //   serviceId: service.id,
-    //   date,
-    // });
-    // if (result.serverError || result.validationErrors) {
-    //   toast.error(result.validationErrors?._errors?.[0]);
-    //   return;
-    // }
-    // toast.success("Agendamento criado com sucesso!");
-    // setSelectedDate(undefined);
-    // setSelectedTime(undefined);
-    // setSheetIsOpen(false);
   };
 
   return (

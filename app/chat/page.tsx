@@ -34,7 +34,7 @@ const INITIAL_MESSAGES = [
 export default function ChatPage() {
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, error } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
     }),
@@ -86,6 +86,12 @@ export default function ChatPage() {
                 }
               />
             ))}
+        {error && (
+          <p className="text-muted-foreground px-5 py-3 text-center text-sm">
+            O assistente está indisponível no momento. Você pode agendar pela
+            página da barbearia.
+          </p>
+        )}
         <div ref={messagesEndRef} />
       </div>
 

@@ -16,12 +16,6 @@ import { SheetClose } from "./ui/sheet";
 const SidebarMenu = () => {
   const { data: session } = authClient.useSession();
 
-  const handleLogin = async () => {
-    await authClient.signIn.social({
-      provider: "google",
-    });
-  };
-
   const handleLogout = async () => {
     await authClient.signOut();
   };
@@ -50,13 +44,14 @@ const SidebarMenu = () => {
             <div className="flex h-12 items-center">
               <p className="text-base font-semibold">Olá. Faça seu login!</p>
             </div>
-            <Button
-              onClick={handleLogin}
-              className="gap-3 rounded-full px-6 py-3"
-            >
-              <span className="text-sm font-semibold">Login</span>
-              <LogInIcon className="size-4" />
-            </Button>
+            <SheetClose asChild>
+              <Button asChild className="gap-3 rounded-full px-6 py-3">
+                <Link href="/login">
+                  <span className="text-sm font-semibold">Login</span>
+                  <LogInIcon className="size-4" />
+                </Link>
+              </Button>
+            </SheetClose>
           </div>
         )}
       </div>

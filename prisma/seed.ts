@@ -7,6 +7,12 @@ const prisma = new PrismaClient({
 
 async function seedDatabase() {
   try {
+    const existingBarbershops = await prisma.barbershop.count();
+    if (existingBarbershops > 0) {
+      console.log("Barbearias já cadastradas, seed ignorado.");
+      await prisma.$disconnect();
+      return;
+    }
     const images = [
       "https://utfs.io/f/c97a2dc9-cf62-468b-a851-bfd2bdde775f-16p.png",
       "https://utfs.io/f/45331760-899c-4b4b-910e-e00babb6ed81-16q.png",
@@ -144,6 +150,7 @@ async function seedDatabase() {
     await prisma.$disconnect();
   } catch (error) {
     console.error("Erro ao criar as barbearias:", error);
+    process.exitCode = 1;
   }
 }
 
