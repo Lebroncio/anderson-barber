@@ -7,6 +7,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { ChatMessage } from "./_components/chat-message";
 import { ChatInput } from "./_components/chat-input";
+import { authClient } from "@/lib/auth-client";
 
 const INITIAL_MESSAGES = [
   {
@@ -32,6 +33,8 @@ const INITIAL_MESSAGES = [
 ];
 
 export default function ChatPage() {
+  const { data: session, isPending: isSessionPending } =
+    authClient.useSession();
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { messages, sendMessage, status, error } = useChat({
@@ -86,7 +89,15 @@ export default function ChatPage() {
                 }
               />
             ))}
-        {error && (
+        {!isSessionPending && !session && (
+          <p className="text-muted-foreground px-5 py-3 text-center text-sm">
+            <Link href="/login" className="text-primary font-semibold">
+              Faça login
+            </Link>{" "}
+            para conversar com o assistente.
+          </p>
+        )}
+        {session && error && (
           <p className="text-muted-foreground px-5 py-3 text-center text-sm">
             O assistente está indisponível no momento. Você pode agendar pela
             página da barbearia.

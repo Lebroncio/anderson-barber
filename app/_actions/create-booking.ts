@@ -1,8 +1,14 @@
 "use server";
 import { actionClient } from "@/lib/action-client";
 import { auth } from "@/lib/auth";
+import {
+  getBookingError,
+  isPaymentRequired,
+  isUniqueConstraintError,
+} from "@/lib/booking-rules";
 import { prisma } from "@/lib/prisma";
 import { returnValidationErrors } from "next-safe-action";
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 
@@ -22,6 +28,13 @@ export const createBooking = actionClient
         _errors: ["Unauthorized"],
       });
     }
+    if (isPaymentRequired()) {
+      returnValidationErrors(inputSchema, {
+        _errors: [
+          "Para confirmar, conclua o pagamento pela página da barbearia.",
+        ],
+      });
+    }
     const service = await prisma.barbershopService.findUnique({
       where: {
         id: serviceId,
@@ -32,26 +45,33 @@ export const createBooking = actionClient
         _errors: ["Service not found"],
       });
     }
-    // verificar se já existe agendamento para essa data
-    const existingBooking = await prisma.booking.findFirst({
-      where: {
-        barbershopId: service.barbershopId,
-        date,
-      },
+    const bookingError = await getBookingError({
+      barbershopId: service.barbershopId,
+      userId: session.user.id,
+      date,
     });
-    if (existingBooking) {
-      console.error("Já existe um agendamento para essa data.");
+    if (bookingError) {
       returnValidationErrors(inputSchema, {
-        _errors: ["Já existe um agendamento para essa data."],
+        _errors: [bookingError],
       });
     }
-    const booking = await prisma.booking.create({
-      data: {
-        serviceId,
-        date,
-        userId: session.user.id,
-        barbershopId: service.barbershopId,
-      },
-    });
-    return booking;
+    try {
+      const booking = await prisma.booking.create({
+        data: {
+          serviceId,
+          date,
+          userId: session.user.id,
+          barbershopId: service.barbershopId,
+        },
+      });
+      revalidatePath("/bookings");
+      return booking;
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        returnValidationErrors(inputSchema, {
+          _errors: ["Este horário acabou de ser reservado por outra pessoa."],
+        });
+      }
+      throw error;
+    }
   });

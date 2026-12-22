@@ -2,8 +2,17 @@ import { streamText, convertToModelMessages, tool, stepCountIs } from "ai";
 import { openai } from "@ai-sdk/openai";
 import z from "zod";
 import { prisma } from "@/lib/prisma";
-import { getDateAvailableTimeSlots } from "@/app/_actions/get-date-available-time-slots";
 import { createBooking } from "@/app/_actions/create-booking";
+import { auth } from "@/lib/auth";
+import {
+  BOOKING_TIME_ZONE,
+  getAvailableTimeSlots,
+  getBookingDay,
+  parseBookingDateTime,
+} from "@/lib/booking-rules";
+
+const MAX_REQUEST_SIZE_IN_BYTES = 40_000;
+const MAX_MESSAGES = 40;
 
 export const POST = async (request: Request) => {
   if (!process.env.OPENAI_API_KEY) {
@@ -12,7 +21,26 @@ export const POST = async (request: Request) => {
       { status: 503 },
     );
   }
-  const { messages } = await request.json();
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session?.user) {
+    return Response.json(
+      { error: "Faça login para usar o assistente." },
+      { status: 401 },
+    );
+  }
+  const body = await request.text();
+  if (new TextEncoder().encode(body).length > MAX_REQUEST_SIZE_IN_BYTES) {
+    return Response.json({ error: "Conversa muito longa." }, { status: 413 });
+  }
+  let messages: unknown;
+  try {
+    messages = JSON.parse(body).messages;
+  } catch {
+    return Response.json({ error: "Requisição inválida." }, { status: 400 });
+  }
+  if (!Array.isArray(messages) || messages.length > MAX_MESSAGES) {
+    return Response.json({ error: "Conversa muito longa." }, { status: 413 });
+  }
   const result = streamText({
     model: openai("gpt-4o-mini"),
     stopWhen: stepCountIs(10),
@@ -23,7 +51,8 @@ export const POST = async (request: Request) => {
       year: "numeric",
       month: "long",
       day: "numeric",
-    })} (${new Date().toISOString().split("T")[0]})
+      timeZone: BOOKING_TIME_ZONE,
+    })} (${getBookingDay(new Date())})
 
     Seu objetivo é ajudar os usuários a:
     - Encontrar barbearias (por nome ou todas disponíveis)
@@ -65,6 +94,7 @@ export const POST = async (request: Request) => {
       * serviceId: ID do serviço escolhido
       * date: Data e horário no formato ISO (YYYY-MM-DDTHH:mm:ss) - exemplo: "2025-11-05T10:00:00"
     - Se a criação for bem-sucedida (success: true), informe ao usuário que a reserva foi confirmada com sucesso
+    - Se o erro pedir para concluir o pagamento pela página da barbearia, oriente o usuário a abrir a barbearia no app e reservar por lá
     - Se houver erro (success: false), explique o erro ao usuário:
       * Se o erro for "User must be logged in", informe que é necessário fazer login para criar uma reserva
       * Para outros erros, informe que houve um problema e peça para tentar novamente
@@ -136,22 +166,20 @@ export const POST = async (request: Request) => {
             ),
         }),
         execute: async ({ barbershopId, date }) => {
-          const parsedDate = new Date(date);
-          const result = await getDateAvailableTimeSlots({
-            barbershopId,
-            date: parsedDate,
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            return { error: "Data inválida" };
+          }
+          const barbershop = await prisma.barbershop.findUnique({
+            where: { id: barbershopId },
+            select: { id: true },
           });
-          if (result.serverError || result.validationErrors) {
-            return {
-              error:
-                result.validationErrors?._errors?.[0] ||
-                "Erro ao buscar horários disponíveis",
-            };
+          if (!barbershop) {
+            return { error: "Barbearia não encontrada" };
           }
           return {
             barbershopId,
             date,
-            availableTimeSlots: result.data,
+            availableTimeSlots: await getAvailableTimeSlots(barbershopId, date),
           };
         },
       }),
@@ -165,7 +193,7 @@ export const POST = async (request: Request) => {
             .describe("Data em ISO String para a qual deseja agendar"),
         }),
         execute: async ({ serviceId, date }) => {
-          const parsedDate = new Date(date);
+          const parsedDate = parseBookingDateTime(date);
           const result = await createBooking({
             serviceId,
             date: parsedDate,

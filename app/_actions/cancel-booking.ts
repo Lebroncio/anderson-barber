@@ -65,8 +65,11 @@ export const cancelBooking = actionClient
       const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
       try {
+        const paymentReference = booking.stripeChargeId.startsWith("pi_")
+          ? { payment_intent: booking.stripeChargeId }
+          : { charge: booking.stripeChargeId };
         await stripe.refunds.create({
-          charge: booking.stripeChargeId,
+          ...paymentReference,
           reason: "requested_by_customer",
         });
       } catch (error) {

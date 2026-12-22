@@ -1,0 +1,17 @@
+App testado: /home/claude/anderson-barber
+--- Fase 1: sem Stripe ---
+[BLOQUEADO] 1. Agendar no passado: reserva para ontem 10:00 gravada? False
+[BLOQUEADO] 2. Horário fora do expediente (03:17): reserva às 03:17 gravada? False
+[BLOQUEADO] 3. Duas pessoas no mesmo horário (pedidos simultâneos): 6 pedidos ao mesmo tempo para 11:00 viraram 1 reserva(s)
+[BLOQUEADO] 4. Uma conta reserva o dia inteiro da barbearia: a mesma conta ficou com 3 horários futuros
+[BLOQUEADO] 5. Horário ocupado continua aparecendo como livre (fuso horário): reservado 09:00 (Brasília); a lista ainda oferece 09:00? False
+[BLOQUEADO] 6. Cancelar a reserva de outra pessoa: Beto cancelou a reserva da Ana? False
+[BLOQUEADO] 7. Horário cancelado nunca volta a ficar livre: depois que a Ana cancelou, o Beto conseguiu reservar 14:00? True
+[BLOQUEADO] 8. Chat com IA aberto para quem não fez login: POST /api/chat sem login respondeu 401 (custo de IA pago pelo dono)
+[BLOQUEADO] 9. Conversa gigante enviada ao chat (300 KB): POST /api/chat com 150 mensagens de 2.000 letras respondeu 413
+--- Fase 2: com Stripe (chaves de teste) ---
+[BLOQUEADO] 10. Agendar sem pagar com o pagamento ligado: com Stripe ativo, chamar createBooking direto gravou a reserva? False
+[BLOQUEADO] 11. Aviso de pagamento repetido pelo Stripe: o mesmo aviso enviado 2x (respostas 200/200) virou 1 reserva(s)
+[BLOQUEADO] 12. Reserva confirmada com pagamento ainda pendente: aviso com payment_status=unpaid (resposta 200) gravou reserva? False
+
+Resumo: 0 vulnerável(is), 12 bloqueado(s), 0 não aplicável(is).

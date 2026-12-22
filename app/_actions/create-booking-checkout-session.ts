@@ -6,7 +6,11 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
-import { format } from "date-fns";
+import {
+  getBookingDay,
+  getBookingError,
+  getBookingTime,
+} from "@/lib/booking-rules";
 
 const inputSchema = z.object({
   serviceId: z.uuid(),
@@ -40,6 +44,17 @@ export const createBookingCheckoutSession = actionClient
         _errors: ["Service not found"],
       });
     }
+    const bookingError = await getBookingError({
+      barbershopId: service.barbershopId,
+      userId: session.user.id,
+      date,
+    });
+    if (bookingError) {
+      returnValidationErrors(inputSchema, {
+        _errors: [bookingError],
+      });
+    }
+    const [year, month, day] = getBookingDay(date).split("-");
     const appUrl =
       process.env.NEXT_PUBLIC_APP_URL ??
       `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
@@ -51,6 +66,8 @@ export const createBookingCheckoutSession = actionClient
       mode: "payment",
       success_url: `${appUrl}/bookings`,
       cancel_url: `${appUrl}`,
+      client_reference_id: session.user.id,
+      expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
       metadata: {
         serviceId: service.id,
         barbershopId: service.barbershopId,
@@ -63,7 +80,7 @@ export const createBookingCheckoutSession = actionClient
             currency: "brl",
             unit_amount: service.priceInCents,
             product_data: {
-              name: `${service.barbershop.name} - ${service.name} em ${format(date, "dd/MM/yyyy HH:mm")}`,
+              name: `${service.barbershop.name} - ${service.name} em ${day}/${month}/${year} ${getBookingTime(date)}`,
               description: service.description,
               images: [service.imageUrl],
             },

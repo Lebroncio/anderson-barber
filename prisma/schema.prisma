@@ -48,6 +48,7 @@ model Booking {
   cancelled      Boolean?          @default(false)
   cancelledAt    DateTime?         @db.Timestamptz
   stripeChargeId String?
+  stripeCheckoutSessionId String? @unique
 }
 
 model User {
